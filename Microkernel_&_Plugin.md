@@ -1,20 +1,20 @@
 # Dubbo原理和源码解析之微内核与插件机制
-- <a href="#user-content-框架设计">1 框架设计</a>
-- <a href="#">2 API & SPI</a>
-- <a href="#">3 JAVA SPI</a>
-	- <a href="#user-content-映射机制">3.1 定义接口</a>
-	- <a href="#user-content-使用-config-对象">3.2 编写实现</a>
-	- <a href="#user-content-使用-defaultvalue-和-key-注解">3.3 创建文件</a>
-	- <a href="#user-content-未定义属性">3.4 执行测试</a> 
-- <a href="#">4 Dubbo Microkernel + Plugin</a>
-	- <a href="#user-content-映射机制">4.1 ExtensionLoader</a>
-		- <a href="#user-content-使用-config-对象">4.1.1 获取ExtensionLoader</a>
-		- <a href="#user-content-使用-config-对象">4.1.2 获取获取扩展点</a>
-	- <a href="#user-content-使用-config-对象">4.2 setter & Wrapper</a>
-	- <a href="#user-content-使用-defaultvalue-和-key-注解">4.3 Adaptive & Activate</a> 
+* [1 框架设计](#1)
+* [2 API & SPI](#2)
+* [3 JAVA SPI](#3)
+	* [3.1 定义接口](#3.1)
+	* [3.2 编写实现](#3.2)
+	* [3.3 创建文件](#3.3)
+	* [3.4 执行测试](#3.4) 
+* [4 Dubbo Microkernel + Plugin](#4)
+	* [4.1 ExtensionLoader](#4.1)
+		* [4.1.1 获取ExtensionLoader](#4.1.1)
+		* [4.1.2 获取获取扩展点](#4.1.1)
+	* [4.2 setter & Wrapper](#4.2)
+	* [4.3 Adaptive & Activate](#4.3) 
 
 
-## 1 框架设计
+<h2 id="1">1 框架设计</h2>
 在官方[《Dubbo 开发指南》](http://dubbo.apache.org/books/dubbo-dev-book/design.html)框架设计部分提到，Dubbo 服务框架的基本设计原则是：
 - 采用 URL 作为配置信息的统一格式，所有扩展点都通过传递 URL 携带配置信息。
 - 采用 Microkernel + Plugin 模式，Microkernel 只负责组装 Plugin，Dubbo 自身的功能也是通过扩展点实现的，也就是 Dubbo 的所有功能点都可被用户自定义扩展所替换；
@@ -28,12 +28,12 @@
 
 **本文将重点介绍第二点，对 Microkernel + Plugin 机制的实现原理、源码进行分析和跟踪。**
 
-## 2 API & SPI
+<h2 id="2">2 API & SPI</h2>
 框架或组件通常有两类客户，一个是使用者，一个是扩展者。API (Application Programming Interface) 是给使用者用的，而 SPI (Service Provide Interface) 是给扩展者用的。
 我们系统里抽象的各个模块，往往有很多不同的实现方案，比如日志模块的方案、jdbc模块的方案等。面向的对象的设计里，我们一般推荐**模块之间基于接口编程**，模块之间不对实现类进行硬编码。一旦代码里涉及具体的实现类，就违反了**可拔插的原则**，如果需要替换一种实现，就需要修改代码。
 为了实现在模块装配的时候能不在程序里动态指明，这就需要一种服务发现机制。JAVA SPI 就提供了这样的一个机制——为某个接口寻找服务实现的机制。有点类似 IOC 的思想，将装配的控制权移到程序之外，在**模块化设计**中这个机制尤其重要。
 
-## 3 JAVA SPI
+<h2 id="3">3 JAVA SPI</h2>
 JAVA SPI 实际上是 ”基于接口编程＋策略模式＋配置文件“ 组合实现的动态加载机制。具体步骤为：
 1. 定义一个接口；
 2. 编写接口的一个或多个实现；
@@ -41,7 +41,7 @@ JAVA SPI 实际上是 ”基于接口编程＋策略模式＋配置文件“ 组
 4.  使用 ``ServiceLoader`` 来加载配置文件中指定的实现。
 
 **假设我们提供了一个“打招呼”的接口，有中文版和英文版两种实现：**
-#### 3.1 定义接口
+<h3 id="3.1">3.1 定义接口</h3>
 ```
 package com.spi.service;
 
