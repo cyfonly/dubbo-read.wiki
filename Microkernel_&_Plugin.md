@@ -15,7 +15,8 @@
 
 
 <h2 id="1">1 框架设计</h2>
-在官方 [《Dubbo 开发指南》](http://dubbo.apache.org/books/dubbo-dev-book/design.html) 框架设计部分提到，Dubbo 服务框架的基本设计原则是：
+在官方 <a href="http://dubbo.apache.org/books/dubbo-dev-book/design.html">《Dubbo 开发指南》</a> 框架设计部分提到，Dubbo 服务框架的基本设计原则是：  
+
 - 采用 URL 作为配置信息的统一格式，所有扩展点都通过传递 URL 携带配置信息。
 - 采用 Microkernel + Plugin 模式，Microkernel 只负责组装 Plugin，Dubbo 自身的功能也是通过扩展点实现的，也就是 Dubbo 的所有功能点都可被用户自定义扩展所替换；
 
@@ -29,15 +30,17 @@
 > **本文将重点介绍第二点，对 Microkernel + Plugin 机制的实现原理、源码进行分析和跟踪。**
 
 <h2 id="2">2 API & SPI</h2>
-框架或组件通常有两类客户，一个是使用者，一个是扩展者。API (Application Programming Interface) 是给使用者用的，而 SPI (Service Provide Interface) 是给扩展者用的。
-我们系统里抽象的各个模块，往往有很多不同的实现方案，比如日志模块的方案、jdbc模块的方案等。面向的对象的设计里，我们一般推荐 **模块之间基于接口编程** ，模块之间不对实现类进行硬编码。一旦代码里涉及具体的实现类，就违反了 **可拔插的原则** ，如果需要替换一种实现，就需要修改代码。
-为了实现在模块装配的时候能不在程序里动态指明，这就需要一种服务发现机制。JAVA SPI 就提供了这样的一个机制——为某个接口寻找服务实现的机制。有点类似 IOC 的思想，将装配的控制权移到程序之外，在 **模块化设计** 中这个机制尤其重要。
+框架或组件通常有两类客户，一个是使用者，一个是扩展者。API (Application Programming Interface) 是给使用者用的，而 SPI (Service Provide Interface) 是给扩展者用的。  
+
+我们系统里抽象的各个模块，往往有很多不同的实现方案，比如日志模块的方案、jdbc模块的方案等。面向的对象的设计里，我们一般推荐 <b>模块之间基于接口编程</b> ，模块之间不对实现类进行硬编码。一旦代码里涉及具体的实现类，就违反了 <b>可拔插的原则</b> ，如果需要替换一种实现，就需要修改代码。
+为了实现在模块装配的时候能不在程序里动态指明，这就需要一种服务发现机制。JAVA SPI 就提供了这样的一个机制——为某个接口寻找服务实现的机制。有点类似 IOC 的思想，将装配的控制权移到程序之外，在 <b>模块化设计</b> 中这个机制尤其重要。
 
 <h2 id="3">3 JAVA SPI</h2>
-JAVA SPI 实际上是 ”基于接口编程＋策略模式＋配置文件“ 组合实现的动态加载机制。具体步骤为：
+JAVA SPI 实际上是 ”基于接口编程＋策略模式＋配置文件“ 组合实现的动态加载机制。具体步骤为：  
+
 1. 定义一个接口；
 2. 编写接口的一个或多个实现；
-3. 在 ``src/main/resources/`` 下建立 ``/META-INF/services`` 目录， 新增一个以接口命名的文件，内容是实现类类名；
+3. 在 ``src/main/resources`` 下建立 ``/META-INF/services`` 目录， 新增一个以接口命名的文件，内容是实现类类名；
 4.  使用 ``ServiceLoader`` 来加载配置文件中指定的实现。
 
 **假设我们提供了一个“打招呼”的接口，有中文版和英文版两种实现：**
@@ -102,8 +105,9 @@ public class HelloServiceFactory {
 }
 ```
 
-<h3 id="3.3">3.3 创建文件</h3>
-在 **/src/main/resource/META-INF/services** 下创建 **com.spi.service.HelloService** 文件，内容为两个具体实现类的类名：  
+<h3 id="3.3">3.3 创建文件</h3>  
+
+在 ``/src/main/resource/META-INF/services`` 下创建 ``com.spi.service.HelloService`` 文件，内容为两个具体实现类的类名：  
 
 ```
 package com.spi.service.impl.EnglishHelloService
@@ -128,16 +132,17 @@ public class Main {
 
 }
 ```
-当文件内容为 **package com.spi.service.impl.EnglishHelloService** 时，执行结果为：
+当文件内容为 ``package com.spi.service.impl.EnglishHelloService`` 时，执行结果为：
 ```
 hello
 ```
-当文件内容为 **package com.spi.service.impl.ChineseHelloService** 时，执行结果为：
+当文件内容为 ``package com.spi.service.impl.ChineseHelloService`` 时，执行结果为：
 ```
 你好
 ```
 
-**以此类推，如果你把所有实现类类名都写到文件中，由调用者自行选择实现类，那么可以通过以下方式实现（简陋版，纯属举例用）：**
+> **以此类推，如果你把所有实现类类名都写到文件中，由调用者自行选择实现类，那么可以通过以下方式实现（简陋版，纯属举例用）：**  
+
 **com.spi.service.HelloService文件：**
 ```
 package com.spi.service.impl.EnglishHelloService
@@ -181,31 +186,36 @@ public class Main {
 }
 ```
 
-<h2 id="4">4 Dubbo Microkernel + Plugin</h2>
+<h2 id="4">4 Dubbo Microkernel + Plugin</h2>  
+
 Dubbo **微内核+插件** 机制的整体特性如下：
-![Alt text](./dubbo_spi.png)
+**---------------**
 
 下面结合源码进行分析。
 
-<h3 id="4.1">4.1 ExtensionLoader</h3>
+<h3 id="4.1">4.1 ExtensionLoader</h3>  
+
 Dubbo 实现 **微内核+插件** 机制的核心是 **ExtensionLoader**，它取代了 JDK 自带的 ServiceLoader。
 
-在 Dubbo 官方文档中提到，ExtensionLoader 改进了 JAVA ServiceLoader 的以下问题：
+在 Dubbo 官方文档中提到，ExtensionLoader 改进了 JAVA ServiceLoader 的以下问题：  
+
 - JDK 标准的 SPI 会一次性实例化扩展点所有实现，没用上也加载，如果有扩展实现初始化很耗时，会很浪费资源。
 - 如果扩展点加载失败，连扩展点的名称都拿不到了。比如：JDK 标准的 ScriptEngine，通过 getName() 获取脚本类型的名称，但如果 RubyScriptEngine 因为所依赖的 jruby.jar 不存在，导致 RubyScriptEngine 类加载失败，这个失败原因被吃掉了，和 ruby 对应不起来，当用户执行 ruby 脚本时，会报不支持 ruby，而不是真正失败的原因。
 - 增加了对扩展点 IoC 和 AOP 的支持，一个扩展点可以直接 setter 注入其它扩展点。
 
-以 LoadBalance 为例，文件**com.alibaba.dubbo.rpc.cluster.LoadBalance**中内容为：
+以 LoadBalance 为例，文件**com.alibaba.dubbo.rpc.cluster.LoadBalance**中内容为：  
+
 ```
 random=com.alibaba.dubbo.rpc.cluster.loadbalance.RandomLoadBalance
 roundrobin=com.alibaba.dubbo.rpc.cluster.loadbalance.RoundRobinLoadBalance
 leastactive=com.alibaba.dubbo.rpc.cluster.loadbalance.LeastActiveLoadBalance
 consistenthash=com.alibaba.dubbo.rpc.cluster.loadbalance.ConsistentHashLoadBalance
-```
-用户使用时，在 XML 中配置 ``loadbalance="random"``，那么 Dubbo 将加载（且仅加载）**RandomLoadBalance**。
+```  
+
+用户使用时，在 XML 中配置 ``loadbalance="random"``，那么 Dubbo 将加载（且仅加载）<b>RandomLoadBalance</b>。
 
 **从源码角度分析**，ExtensionLoader 加载扩展点流程如下：
-![Alt text](./el.png)
+**---------------**
 
 <h4 id="4.1.1">4.1.1 获取ExtensionLoader</h4>  
 
@@ -330,7 +340,8 @@ private Map<String, Class<?>> loadExtensionClasses() {
 
 
 <h3 id="4.2">4.2 setter & Wrapper</h3>
-在实例化扩展点的代码中，我们可以看到有以下两个处理：
+在实例化扩展点的代码中，我们可以看到有以下两个处理：  
+
 - setter 注入
 - Wrapper 包装  
 
