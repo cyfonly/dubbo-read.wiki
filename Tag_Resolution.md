@@ -76,7 +76,7 @@ Schema 的定义体现在 .xsd 文件上，文件位于 dubbo-config-spring 子�
 
 <h3 id="2.2">2.2 定义 JavaBean</h3>  
 
-dubbo-config-api 子模块中定义了 Dubbo 所有标签对应的 JavaBean，JavaBean 里面的属性一一对应标签的各配置项。
+dubbo-config-api 子模块中定义了 Dubbo 所有标签对应的 JavaBean，JavaBean 里面的属性一一对应标签的各配置项。  
 ![Alt text](./dubbo-config.PNG)
 
 
@@ -186,7 +186,8 @@ spring.schemas 文件内容如下：
 ```
 http\://code.alibabatech.com/schema/dubbo/dubbo.xsd=META-INF/dubbo.xsd
 ```
-文件位置如下：
+文件位置如下：  
+
 ![](https://github.com/cyfonly/dubbo-read/blob/master/pictures/dubbo-config.PNG)
 
 
