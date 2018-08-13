@@ -1,8 +1,21 @@
-# Dubbo原理和源码解析之服务暴露
-[TOC]
+# Dubbo原理和源码解析之服务暴露  
+
+* [1 框架设计](#1)
+* [2 原理和源码解析](#2)
+	* [2.1 标签解析](#3.1)
+	* [2.2 服务暴露](#3.2)
+		* [2.2.1 延迟暴露](#2.2.1)
+		* [2.2.2 参数检查](#2.2.2)
+		* [2.2.3 多协议、多注册中心](#2.2.3)
+		* [2.2.4 组装URL](#2.2.4)
+		* [2.2.5 本地暴露](#2.2.5)
+		* [2.2.6 远程暴露](#2.2.6)
+		* [2.2.7 暴露服务](#2.2.7)
+		* [2.2.8 服务注册](#2.2.8)
 
 
-# 1 框架设计
+<h2 id="1">1 框架设计</h2>  
+
 在官方[《Dubbo 用户指南》](http://dubbo.apache.org/books/dubbo-user-book/preface/architecture.html)架构部分，给出了服务调用的整体架构和流程：
 ![Alt text](./dubbo-architecture.jpg)
 
@@ -14,12 +27,13 @@
 
 本文将根据以上几张图，分析服务暴露的实现原理，并进行详细的代码跟踪与解析。
 
-# 2 原理和源码解析
+<h2 id="2">2 原理和源码解析</h2>  
 
-## 2.1 标签解析
+<h3 id="2.1">2.1 标签解析</h3>  
+
 从文章[《Dubbo原理和源码解析之标签解析》](https://www.cnblogs.com/cyfonly/p/9091857.html)中我们知道，``<dubbo:service>`` 标签会被解析成 **ServiceBean**。
 
-**ServiceBean** 实现了 **InitializingBean**，在类加载完成之后会调用** afterPropertiesSet()** 方法。在 **afterPropertiesSet()** 方法中，依次解析以下标签信息：
+**ServiceBean** 实现了 **InitializingBean**，在类加载完成之后会调用 **afterPropertiesSet()** 方法。在 **afterPropertiesSet()** 方法中，依次解析以下标签信息：
 - ``<dubbo:provider>``
 - ``<dubbo:application>``
 - ``<dubbo:module>``
@@ -27,7 +41,8 @@
 - ``<dubbo:monitor>``
 - ``<dubbo:protocol>``
 
-**ServiceBean** 还实现了 **ApplicationListener**，在 **Spring** 容器初始化的时候会调用 **onApplicationEvent** 方法。**ServiceBean** 重写了 **onApplicationEvent** 方法，实现了服务暴露的功能。
+**ServiceBean** 还实现了 **ApplicationListener**，在 **Spring** 容器初始化的时候会调用 **onApplicationEvent** 方法。**ServiceBean** 重写了 **onApplicationEvent** 方法，实现了服务暴露的功能。  
+
 **ServiceBean.java**
 ```
 public void onApplicationEvent(ApplicationEvent event) {
@@ -42,9 +57,12 @@ public void onApplicationEvent(ApplicationEvent event) {
 }
 ```
 
-## 2.1 服务暴露
-### 2.1.1 延迟暴露
-**ServiceBean** 扩展了 **ServiceConfig**，调用 **export()** 方法时由 **ServiceConfig** 完成服务暴露的功能实现。
+<h3 id="2.2">2.2 服务暴露</h3>  
+
+<h4 id="2.2.1">2.2.1 延迟暴露</h4>  
+
+**ServiceBean** 扩展了 **ServiceConfig**，调用 **export()** 方法时由 **ServiceConfig** 完成服务暴露的功能实现。  
+
 **ServiceConfig.java**
 ```
 public synchronized void export() {
@@ -79,7 +97,8 @@ public synchronized void export() {
 ```
 由上面代码可知，如果设置了 **delay** 参数，**Dubbo** 的处理方式是启动一个守护线程在 **sleep** 指定时间后再 **doExport**。
 
-### 2.1.2 参数检查
+<h4 id="2.2.2">2.2.2 参数检查</h4>  
+
 在 **ServiceConfig** 的 **doExport()** 方法中会进行参数检查和设置，包括：
 - 泛化调用
 - 本地实现
@@ -149,8 +168,10 @@ protected synchronized void doExport() {
 }
 ```
 
-### 2.1.3 多协议、多注册中心
-在检查完参数之后，开始暴露服务。**Dubbo** 支持多协议和多注册中心：
+<h4 id="2.2.3">2.2.3 多协议、多注册中心</h4>  
+
+在检查完参数之后，开始暴露服务。**Dubbo** 支持多协议和多注册中心：  
+
 **ServiceConfig.java**
 ```
 private void doExportUrls() {
@@ -161,8 +182,10 @@ private void doExportUrls() {
 }
 ```
 
-### 2.1.4 组装URL
-针对每个协议、每个注册中心，开始组装 **URL**。
+<h4 id="2.2.4">2.2.4 组装URL</h4>  
+
+针对每个协议、每个注册中心，开始组装 **URL**。  
+
 **ServiceConfig.java**
 ```
 private void doExportUrlsFor1Protocol(ProtocolConfig protocolConfig, List<URL> registryURLs) {
@@ -197,8 +220,10 @@ private void doExportUrlsFor1Protocol(ProtocolConfig protocolConfig, List<URL> r
 }
 ```
 
-### 2.1.5 本地暴露
-如果配置 ``scope=none``， 则不会进行服务暴露；如果没有配置 **scope** 或者 ``scope=local``，则会进行本地暴露。
+<h4 id="2.2.5">2.2.5 本地暴露</h4>  
+
+如果配置 ``scope=none``， 则不会进行服务暴露；如果没有配置 **scope** 或者 ``scope=local``，则会进行本地暴露。  
+
 **ServiceConfig.java**
 ```
 //public static final String LOCAL_PROTOCOL = "injvm";
@@ -230,12 +255,15 @@ private void exportLocal(URL url) {
         logger.info("Export dubbo service " + interfaceClass.getName() +" to local registry");
     }
 }
-```
+```  
+
 > 1. 暴露服务的时候，会通过代理创建 **Invoker**；
 > 2. 本地暴露时使用 **injvm** 协议，**injvm** 协议是一个伪协议，它不开启端口，不能被远程调用，只在 **JVM** 内直接关联，但执行 **Dubbo** 的 **Filter** 链。
 
-### 2.1.6 远程暴露
-如果没有配置 **scope** 或者 ``scope=remote``，则会进行远程暴露。
+<h4 id="2.2.6">2.2.6 远程暴露</h4>  
+
+如果没有配置 **scope** 或者 ``scope=remote``，则会进行远程暴露。  
+
 **ServiceConfig.java**
 ```
 private void doExportUrlsFor1Protocol(ProtocolConfig protocolConfig, List<URL> registryURLs) {
@@ -274,13 +302,17 @@ private void doExportUrlsFor1Protocol(ProtocolConfig protocolConfig, List<URL> r
     }
 }
 ```
-在服务暴露时，有两种情况：
+在服务暴露时，有两种情况：  
+
 - **不使用注册中心**：直接暴露对应协议的服务，引用服务时只能通过直连方式引用
 - **使用注册中心**：暴露对应协议的服务后，会将服务节点注册到注册中心，引用服务时可以通过注册中心动态获取服务提供者列表，也可以通过直连方式引用
 
-### 2.1.7 暴露服务
-不使用注册中心时，直接调用对应协议（如 **Dubbo** 协议）的 **export()** 暴露服务。以 **Dubbo** 协议为例：
-**DubboProtocol.java**
+<h4 id="2.2.7">2.1.7 暴露服务</h4>  
+
+不使用注册中心时，直接调用对应协议（如 **Dubbo** 协议）的 **export()** 暴露服务。以 **Dubbo** 协议为例：  
+
+**DubboProtocol.java**  
+
 ```
 public <T> Exporter<T> export(Invoker<T> invoker) throws RpcException {
     URL url = invoker.getUrl();
@@ -309,9 +341,12 @@ public <T> Exporter<T> export(Invoker<T> invoker) throws RpcException {
     
     return exporter;
 }
-```
-调用 **openServer()** 方法创建并启动 **Server**：
-**DubboProtocol.java**
+```  
+
+调用 **openServer()** 方法创建并启动 **Server**：  
+
+**DubboProtocol.java**  
+
 ```
 private void openServer(URL url) {
     // find server.
@@ -355,15 +390,20 @@ private ExchangeServer createServer(URL url) {
     }
     return server;
 }
-```
-**Exchanger** （默认 **HeaderExchanger**）封装请求响应模式，同步转异步，以 **Request**、**Response** 为中心:
-**HeaderExchager.java**
+```  
+
+**Exchanger** （默认 **HeaderExchanger**）封装请求响应模式，同步转异步，以 **Request**、**Response** 为中心:  
+
+**HeaderExchager.java**  
+
 ```
 public ExchangeServer bind(URL url, ExchangeHandler handler) throws RemotingException {
     return new HeaderExchangeServer(Transporters.bind(url, new DecodeHandler(new HeaderExchangeHandler(handler))));
 }
-```
-**Transporters.java**
+```  
+
+**Transporters.java**  
+
 ```
 public static Server bind(URL url, ChannelHandler... handlers) throws RemotingException {
     if (url == null) {
@@ -380,16 +420,20 @@ public static Server bind(URL url, ChannelHandler... handlers) throws RemotingEx
     }
     return getTransporter().bind(url, handler);
 }
-```
-底层传输默认使用 **NettyTransporter**，最终是创建 **NettyServer**：
-**NettyTransporter.java**
+```  
+
+底层传输默认使用 **NettyTransporter**，最终是创建 **NettyServer**：  
+
+**NettyTransporter.java**  
+
 ```
 public Server bind(URL url, ChannelHandler listener) throws RemotingException {
     return new NettyServer(url, listener);
 }
 ```
 
-**NettyServer.java**
+**NettyServer.java**  
+
 ```
 public class NettyServer extends AbstractServer implements Server {
     public NettyServer(URL url, ChannelHandler handler) throws RemotingException{
@@ -398,7 +442,8 @@ public class NettyServer extends AbstractServer implements Server {
 }
 ```
 
-**AbstractServer.java**
+**AbstractServer.java**  
+
 ```
 public abstract class AbstractServer extends AbstractEndpoint implements Server {
     public AbstractServer(URL url, ChannelHandler handler) throws RemotingException {
@@ -426,8 +471,8 @@ public abstract class AbstractServer extends AbstractEndpoint implements Server 
 }
 ```
 
+**NettyServer.java**  
 
-**NettyServer.java**
 ```
 public class NettyServer extends AbstractServer implements Server {
     protected void doOpen() throws Throwable {
@@ -462,9 +507,12 @@ public class NettyServer extends AbstractServer implements Server {
 }
 ```
 
-### 2.1.8 服务注册
-如果使用了注册中心，则在通过具体协议（如 **Dubbo** 协议）暴露服务之后（即在 2.1.7 基础之上）进入服务注册流程，将服务节点注册到注册中心。
-**RegistryProtocol.java**
+<h4 id="2.2.8">2.2.8 服务注册</h4>  
+
+如果使用了注册中心，则在通过具体协议（如 **Dubbo** 协议）暴露服务之后（即在 2.1.7 基础之上）进入服务注册流程，将服务节点注册到注册中心。  
+
+**RegistryProtocol.java**  
+
 ```
 public <T> Exporter<T> export(final Invoker<T> originInvoker) throws RpcException {
     //export invoker
@@ -514,7 +562,8 @@ private Registry getRegistry(final Invoker<?> originInvoker){
     }
     return registryFactory.getRegistry(registryUrl);
 }
-```
+```  
+
 **getRegistry()** 方法根据注册中心类型（默认 **Zookeeper**）获取注册中心客户端，由注册中心客户端实例来进行真正的服务注册。
 注册中心客户端将节点注册到注册中心，同时订阅对应的 **override** 数据，实时监听服务的属性变动实现动态配置功能。
 最终返回的 **Exporter** 实现了**unexport()** 方法，这样在服务下线时清理相关资源。
