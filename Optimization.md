@@ -6,7 +6,7 @@
 本文档是针对 Dubbo 协议的调优指导，即 Provider 使用 Dubbo 协议暴露服务、Consumer 使用 Dubbo 协议调用服务的场景。
 
 ## 2 Dubbo调用模型
-![Alt text](./Dubbo调用模型.png)
+![](https://github.com/cyfonly/dubbo-read/blob/master/pictures/dubbo_call_model.png)
 
 
 ## 3 常用性能调优参数
