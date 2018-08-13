@@ -30,7 +30,7 @@
 
 <h2 id="2">2 API & SPI</h2>
 框架或组件通常有两类客户，一个是使用者，一个是扩展者。API (Application Programming Interface) 是给使用者用的，而 SPI (Service Provide Interface) 是给扩展者用的。
-我们系统里抽象的各个模块，往往有很多不同的实现方案，比如日志模块的方案、jdbc模块的方案等。面向的对象的设计里，我们一般推荐 **模块之间基于接口编程**，模块之间不对实现类进行硬编码。一旦代码里涉及具体的实现类，就违反了 **可拔插的原则**，如果需要替换一种实现，就需要修改代码。
+我们系统里抽象的各个模块，往往有很多不同的实现方案，比如日志模块的方案、jdbc模块的方案等。面向的对象的设计里，我们一般推荐 **模块之间基于接口编程** ，模块之间不对实现类进行硬编码。一旦代码里涉及具体的实现类，就违反了 **可拔插的原则** ，如果需要替换一种实现，就需要修改代码。
 为了实现在模块装配的时候能不在程序里动态指明，这就需要一种服务发现机制。JAVA SPI 就提供了这样的一个机制——为某个接口寻找服务实现的机制。有点类似 IOC 的思想，将装配的控制权移到程序之外，在 **模块化设计** 中这个机制尤其重要。
 
 <h2 id="3">3 JAVA SPI</h2>
@@ -42,8 +42,9 @@ JAVA SPI 实际上是 ”基于接口编程＋策略模式＋配置文件“ 组
 
 **假设我们提供了一个“打招呼”的接口，有中文版和英文版两种实现：**
 
-<h3 id="3.1">3.1 定义接口</h3>
-```
+<h3 id="3.1">3.1 定义接口</h3>  
+
+```  
 package com.spi.service;
 
 public interface HelloService {
@@ -51,10 +52,11 @@ public interface HelloService {
     public String sayHello();
 
 }
-```
+``` 
 
 <h3 id="3.2">3.2 编写实现</h3>
-分别编写中文版、英文版的实现：
+分别编写中文版、英文版的实现：  
+
 ```
 package com.spi.service.impl;
 
@@ -80,7 +82,8 @@ public class EnglishHelloService implements HelloService {
 
 }
 ```
-编写工厂类，用于封装实现类的获取逻辑：
+编写工厂类，用于封装实现类的获取逻辑：  
+
 ```
 public class HelloServiceFactory {
 
@@ -100,16 +103,19 @@ public class HelloServiceFactory {
 ```
 
 <h3 id="3.3">3.3 创建文件</h3>
-在 **/src/main/resource/META-INF/services** 下创建 **com.spi.service.HelloService** 文件，内容为两个具体实现类的类名：
+在 **/src/main/resource/META-INF/services** 下创建 **com.spi.service.HelloService** 文件，内容为两个具体实现类的类名：  
+
 ```
 package com.spi.service.impl.EnglishHelloService
 ```
-或
+或  
+
 ```
 package com.spi.service.impl.ChineseHelloService 
 ```
 
-<h3 id="3.4">3.4 执行测试</h3>
+<h3 id="3.4">3.4 执行测试</h3>  
+
 ```
 package com.spi;
 
@@ -201,7 +207,8 @@ consistenthash=com.alibaba.dubbo.rpc.cluster.loadbalance.ConsistentHashLoadBalan
 **从源码角度分析**，ExtensionLoader 加载扩展点流程如下：
 ![Alt text](./el.png)
 
-<h4 id="4.1.1">4.1.1 获取ExtensionLoader</h4>
+<h4 id="4.1.1">4.1.1 获取ExtensionLoader</h4>  
+
 ```
 public static <T> ExtensionLoader<T> getExtensionLoader(Class<T> type) {
     if (type == null)
@@ -224,31 +231,32 @@ public static <T> ExtensionLoader<T> getExtensionLoader(Class<T> type) {
 ```
 在获取 ExtensionLoader 时，或判断传入的 Class 是否为 interface 并是否有 @SPI 注解。创建 ExtensionLoader 实例后在内存中缓存，保证每个扩展点具有唯一的 ExtensionLoader 单例。
 
-<h4 id="4.1.2">4.1.2 获取扩展点</h4>
+<h4 id="4.1.2">4.1.2 获取扩展点</h4>  
+
 ```
 //根据名字获取扩展点实例
 public T getExtension(String name) {
-		if (name == null || name.length() == 0)
-		    throw new IllegalArgumentException("Extension name == null");
-		if ("true".equals(name)) {
-		    return getDefaultExtension();
-		}
-		Holder<Object> holder = cachedInstances.get(name);
-		if (holder == null) {
-		    cachedInstances.putIfAbsent(name, new Holder<Object>());
-		    holder = cachedInstances.get(name);
-		}
-		Object instance = holder.get();
-		if (instance == null) {
-		    synchronized (holder) {
+	if (name == null || name.length() == 0)
+		throw new IllegalArgumentException("Extension name == null");
+	if ("true".equals(name)) {
+		return getDefaultExtension();
+	}
+	Holder<Object> holder = cachedInstances.get(name);
+	if (holder == null) {
+		cachedInstances.putIfAbsent(name, new Holder<Object>());
+		holder = cachedInstances.get(name);
+	}
+	Object instance = holder.get();
+	if (instance == null) {
+		synchronized (holder) {
 	            instance = holder.get();
 	            if (instance == null) {
 	                instance = createExtension(name);
 	                holder.set(instance);
 	            }
 	        }
-		}
-		return (T) instance;
+	}
+	return (T) instance;
 }
 
 //实例化扩展点
@@ -313,7 +321,8 @@ private Map<String, Class<?>> loadExtensionClasses() {
     loadFile(extensionClasses, SERVICES_DIRECTORY);
     return extensionClasses;
 }
-```
+```  
+
 获取扩展点时，从内存缓存中获取扩展点实例。扩展点实例在进程中也是个单例。Dubbo 从以下三个路径中读取扩展点配置文件并加载：
 - META-INF/services/
 - META-INF/dubbo/
@@ -323,7 +332,8 @@ private Map<String, Class<?>> loadExtensionClasses() {
 <h3 id="4.2">4.2 setter & Wrapper</h3>
 在实例化扩展点的代码中，我们可以看到有以下两个处理：
 - setter 注入
-- Wrapper 包装
+- Wrapper 包装  
+
 ```
 //实例化扩展点
 private T createExtension(String name) {
@@ -378,7 +388,8 @@ private T injectExtension(T instance) {
 如果扩展点实现类有拷贝构造函数，则认为是包装类。包装类持有实际的扩展点实现类，通过包装类可以把所有扩展点的公共逻辑移到包装类，类似AOP。
 
 <h3 id="4.3">4.3 Adaptive & Activate</h3>
-从文件加载扩展点代码如下：
+从文件加载扩展点代码如下：  
+
 ```
 private void loadFile(Map<String, Class<?>> extensionClasses, String dir) {
     //......
@@ -482,7 +493,8 @@ private void loadFile(Map<String, Class<?>> extensionClasses, String dir) {
 
 扩展点自动激活，指定 URL 中激活扩展点的 key，未指定 key 时表示无条件激活。
 
-比如 **LoadBalance**：
+比如 **LoadBalance**：  
+
 ```
 SPI(RandomLoadBalance.NAME)
 public interface LoadBalance {
@@ -494,7 +506,8 @@ public interface LoadBalance {
 ```
 表示默认使用 Random 负载均衡策略，同时会根据用户在 XML 中配置的 loadbalance 参数来最终决定调用哪个扩展点实现类。
 
-再比如 **AsyncFilter**：
+再比如 **AsyncFilter**：  
+
 ```
 @Activate(group = Constants.CONSUMER)
 public class AsyncFilter implements Filter{
