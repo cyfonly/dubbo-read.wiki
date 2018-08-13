@@ -16,14 +16,17 @@
 
 <h2 id="1">1 框架设计</h2>  
 
-在官方[《Dubbo 用户指南》](http://dubbo.apache.org/books/dubbo-user-book/preface/architecture.html)架构部分，给出了服务调用的整体架构和流程：
-![Alt text](./dubbo-architecture.jpg)
+在官方[《Dubbo 用户指南》](http://dubbo.apache.org/books/dubbo-user-book/preface/architecture.html)架构部分，给出了服务调用的整体架构和流程：  
+![](https://github.com/cyfonly/dubbo-read/blob/master/pictures/dubbo-architecture.jpg)
 
-另外，在官方[《Dubbo 开发指南》](http://dubbo.apache.org/books/dubbo-dev-book/design.html)框架设计部分，给出了整体设计：
-![Alt text](./dubbo-framework.jpg)
 
-以及暴露服务时序图：
-![Alt text](./dubbo-export.jpg)
+另外，在官方[《Dubbo 开发指南》](http://dubbo.apache.org/books/dubbo-dev-book/design.html)框架设计部分，给出了整体设计：  
+![](https://github.com/cyfonly/dubbo-read/blob/master/pictures/dubbo-framework.jpg)
+
+
+以及暴露服务时序图：  
+![](https://github.com/cyfonly/dubbo-read/blob/master/pictures/dubbo-export.jpg)
+
 
 本文将根据以上几张图，分析服务暴露的实现原理，并进行详细的代码跟踪与解析。
 
@@ -307,7 +310,7 @@ private void doExportUrlsFor1Protocol(ProtocolConfig protocolConfig, List<URL> r
 - **不使用注册中心**：直接暴露对应协议的服务，引用服务时只能通过直连方式引用
 - **使用注册中心**：暴露对应协议的服务后，会将服务节点注册到注册中心，引用服务时可以通过注册中心动态获取服务提供者列表，也可以通过直连方式引用
 
-<h4 id="2.2.7">2.1.7 暴露服务</h4>  
+<h4 id="2.2.7">2.2.7 暴露服务</h4>  
 
 不使用注册中心时，直接调用对应协议（如 **Dubbo** 协议）的 **export()** 暴露服务。以 **Dubbo** 协议为例：  
 
@@ -564,7 +567,8 @@ private Registry getRegistry(final Invoker<?> originInvoker){
 }
 ```  
 
-**getRegistry()** 方法根据注册中心类型（默认 **Zookeeper**）获取注册中心客户端，由注册中心客户端实例来进行真正的服务注册。
+**getRegistry()** 方法根据注册中心类型（默认 **Zookeeper**）获取注册中心客户端，由注册中心客户端实例来进行真正的服务注册。  
+
 注册中心客户端将节点注册到注册中心，同时订阅对应的 **override** 数据，实时监听服务的属性变动实现动态配置功能。
 最终返回的 **Exporter** 实现了**unexport()** 方法，这样在服务下线时清理相关资源。
 
