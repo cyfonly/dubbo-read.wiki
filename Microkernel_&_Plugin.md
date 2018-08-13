@@ -1,15 +1,17 @@
 # Dubbo原理和源码解析之微内核与插件机制
-- <a href="#">1 框架设计</a>
+- <a href="#user-content-框架设计">1 框架设计</a>
 - <a href="#">2 API & SPI</a>
 - <a href="#">3 JAVA SPI</a>
-	+ <a href="#user-content-映射机制">3.1 定义接口</a>
-	+ <a href="#user-content-使用-config-对象">3.2 编写实现</a>
-	+ <a href="#user-content-使用-defaultvalue-和-key-注解">3.3 创建文件</a>
-	+ <a href="#user-content-未定义属性">3.4 执行测试</a> 
+	- <a href="#user-content-映射机制">3.1 定义接口</a>
+	- <a href="#user-content-使用-config-对象">3.2 编写实现</a>
+	- <a href="#user-content-使用-defaultvalue-和-key-注解">3.3 创建文件</a>
+	- <a href="#user-content-未定义属性">3.4 执行测试</a> 
 - <a href="#">4 Dubbo Microkernel + Plugin</a>
-	+ <a href="#user-content-映射机制">4.1 ExtensionLoader</a>
-	+ <a href="#user-content-使用-config-对象">4.2 setter & Wrapper</a>
-	+ <a href="#user-content-使用-defaultvalue-和-key-注解">4.3 Adaptive & Activate</a> 
+	- <a href="#user-content-映射机制">4.1 ExtensionLoader</a>
+		- <a href="#user-content-使用-config-对象">4.1.1 获取ExtensionLoader</a>
+		- <a href="#user-content-使用-config-对象">4.1.2 获取获取扩展点</a>
+	- <a href="#user-content-使用-config-对象">4.2 setter & Wrapper</a>
+	- <a href="#user-content-使用-defaultvalue-和-key-注解">4.3 Adaptive & Activate</a> 
 
 
 ## 1 框架设计
