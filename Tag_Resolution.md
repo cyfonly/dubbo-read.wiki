@@ -69,7 +69,7 @@ public static Properties getProperties() {
 <h3 id="2.1">2.1 定义 Schema</h3>  
 
 Schema 的定义体现在 .xsd 文件上，文件位于 dubbo-config-spring 子模块下：
-![Alt text](./dubbo-xsd.PNG)
+![](https://github.com/cyfonly/dubbo-read/blob/master/pictures/dubbo-xsd.PNG)
 
 至于 XSD 的数据类型、如何定义，并不是本文的重点，请参考 W3school[《Schema 教程》](http://www.w3school.com.cn/schema/index.asp)。
 
@@ -187,7 +187,7 @@ spring.schemas 文件内容如下：
 http\://code.alibabatech.com/schema/dubbo/dubbo.xsd=META-INF/dubbo.xsd
 ```
 文件位置如下：
-![Alt text](./dubbo-handler.PNG)
+![](https://github.com/cyfonly/dubbo-read/blob/master/pictures/dubbo-config.PNG)
 
 
 <h3 id="2.5">2.5 应用配置</h3>
