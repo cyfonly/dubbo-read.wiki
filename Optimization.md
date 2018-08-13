@@ -1,15 +1,24 @@
-# Dubbo性能调优参数及原理
+# Dubbo性能调优参数及原理  
 
-[TOC]
+* [1 Dubbo调用模型](#1)
+* [2 常用性能调优参数](#2)
+* [3 源码及原理分析](#3)
+	* [3.1 threads](#3.1)
+	* [3.2 iothreads](#3.2)
+	* [3.3 queues](#3.3)
+	* [3.4 connections](#3.4) 
+	* [3.5 actives](#3.5) 
+	* [3.6 accepts](#3.6) 
+	* [3.7 executes](#3.7) 
 
-## 1 说明
-本文档是针对 Dubbo 协议的调优指导，即 Provider 使用 Dubbo 协议暴露服务、Consumer 使用 Dubbo 协议调用服务的场景。
 
-## 2 Dubbo调用模型
+<h2 id="1">1 Dubbo调用模型</h2>  
+
 ![](https://github.com/cyfonly/dubbo-read/blob/master/pictures/dubbo_call_model.png)
 
 
-## 3 常用性能调优参数
+<h2 id="2">2 常用性能调优参数</h2>  
+
 |参数名|作用范围|默认值|说明|备注|
 |:--|:--|:--|:--|:--|
 |threads|provider|200|业务处理线程池大小||
@@ -21,8 +30,10 @@
 |executes|provider|0|服务提供者每服务每方法最大可并行执行请求数|0表示不限制|
 
 
-## 4 源码及原理分析
-### 4.1 threads
+<h2 id="3">3 源码及原理分析</h2>   
+
+<h3 id="3.1">3.1 threads</h3>   
+
 FixedThreadPool.java
 ```
 public Executor getExecutor(URL url) {
@@ -53,7 +64,8 @@ public Executor getExecutor(URL url) {
 ```
 其中，Constants.DEFAULT_QUEUES = 200。threads 参数配置的是业务处理线程池的最大（或核心）线程数。
 
-### 4.2 iothreads
+<h3 id="3.2">3.2 iothreads</h3>  
+
 NettyServer.java
 ```
 Override
@@ -81,11 +93,13 @@ protected void doOpen() throws Throwable {
 }
 ```
 
-### 4.3 queues
+<h3 id="3.3">3.3 queues</h3>  
+
 分别在 FixedThreadPool.java、LimitedThreadPool.java 和 CachedThreadPool.java 中使用，代码详情见 3.2章节。
 由代码可见，默认值为 0，表示使用同步阻塞队列；如果 queues 设置为小于 0 的值，则使用容量为 Integer.MAX_VALUE 的阻塞链表队列；如果为其他值，则使用指定大小的阻塞链表队列。
 
-### 4.4 connections
+<h3 id="3.4">3.4 connections</h3>  
+
 DubboProtocol.java
 ```
 private ExchangeClient[] getClients(URL url){
@@ -150,7 +164,8 @@ protected Result doInvoke(final Invocation invocation) throws Throwable {
 ```
 以上可见，默认值为0，表示针对每个 Provider，所有客户端共享一个长连接；否则，建立指定数量的长连接。在调用时，如果有多个长连接，则使用轮询方式获得一个长连接。
 
-### 4.5 actives
+<h3 id="3.5">3.5 actives</h3>  
+
 ActiveLimitFilter.java
 ```
 public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
@@ -205,7 +220,8 @@ public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcExcept
 ```
 Consumer 调用时，统计服务和方法维度的调用情况，如果并发数超过设置的最大值，则阻塞当前线程，直到前面有请求处理完成。
 
-### 4.6 accepts
+<h3 id="3.6">3.6 accepts</h3>  
+
 AbstractServer.java
 ```
 @Override
@@ -221,7 +237,8 @@ public void connected(Channel ch) throws RemotingException {
 ```
 当连接数大于最大值时，关闭当前连接。
 
-### 4.7 executes
+<h3 id="3.7">3.7 executes</h3>  
+
 ExecuteLimitFilter.jvava
 ```
 public Result invokeOrg(Invoker<?> invoker, Invocation invocation) throws RpcException {
