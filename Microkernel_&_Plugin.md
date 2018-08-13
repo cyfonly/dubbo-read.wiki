@@ -189,7 +189,8 @@ public class Main {
 <h2 id="4">4 Dubbo Microkernel + Plugin</h2>  
 
 Dubbo **微内核+插件** 机制的整体特性如下：
-**---------------**
+![](https://github.com/cyfonly/dubbo-read/blob/master/pictures/dubbo_spi.png)
+
 
 下面结合源码进行分析。
 
@@ -215,7 +216,8 @@ consistenthash=com.alibaba.dubbo.rpc.cluster.loadbalance.ConsistentHashLoadBalan
 用户使用时，在 XML 中配置 ``loadbalance="random"``，那么 Dubbo 将加载（且仅加载）<b>RandomLoadBalance</b>。
 
 **从源码角度分析**，ExtensionLoader 加载扩展点流程如下：
-**---------------**
+![](https://github.com/cyfonly/dubbo-read/blob/master/pictures/ExtensionLoader.png)
+
 
 <h4 id="4.1.1">4.1.1 获取ExtensionLoader</h4>  
 
