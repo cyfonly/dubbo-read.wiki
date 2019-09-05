@@ -188,7 +188,7 @@ http\://code.alibabatech.com/schema/dubbo/dubbo.xsd=META-INF/dubbo.xsd
 ```
 文件位置如下：  
 
-![](https://github.com/cyfonly/dubbo-read/blob/master/pictures/dubbo-config.PNG)
+![](https://github.com/cyfonly/dubbo-read/blob/master/pictures/spring-schemas.png)
 
 
 <h3 id="2.5">2.5 应用配置</h3>
