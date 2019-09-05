@@ -201,7 +201,7 @@ public Result invoke(Invocation invocation) throws RpcException {
 在 **RegistryProtocol#doRefer()** 中可以看到，服务发现过程是通过 **RegistryDirectory** 向 ZK 订阅来实现的。
 
 先看看 Directory 类之间的关系：  
-![](https://github.com/cyfonly/dubbo-read/blob/master/pictures/Dubbo%20invoker.PNG)
+![](https://github.com/cyfonly/dubbo-read/blob/master/pictures/Directory.png)
 
 
 首先，看下 Directory 接口的定义：  
